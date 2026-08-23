@@ -57,9 +57,12 @@ def render_results_table(results: list):
         color = DECISION_COLORS.get(val, "#444")
         return f"background-color: {color}22; color: {color}; font-weight: 600;"
 
+    styler = df.style
+    # Styler.applymap was removed in newer pandas -- use .map if available,
+    # fall back to .applymap on older pandas so this works either way.
+    apply_fn = getattr(styler, "map", None) or styler.applymap
     styled = (
-        df.style
-        .applymap(_style_decision, subset=["decision"])
+        apply_fn(_style_decision, subset=["decision"])
         .format({"approved_amount": "${:,.2f}", "deducted_amount": "${:,.2f}", "confidence": "{:.2f}"})
         .set_properties(**{"text-align": "left"})
         .set_table_styles([{"selector": "th", "props": [("text-align", "left")]}])
